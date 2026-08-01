@@ -40,3 +40,26 @@ def run_pipeline(question: str, chat_history=None) -> AgentState:
     graph = get_graph()
     initial_state: AgentState = {"question": question, "chat_history": chat_history or [], "trace": []}
     return graph.invoke(initial_state)
+
+
+def stream_pipeline(question: str, chat_history=None):
+    """
+    Runs the pipeline via LangGraph's streaming API instead of a single
+    blocking invoke(). Yields one {"type": "step", ...} event per agent as
+    it completes - this is what powers the live agent-trace UI - then a
+    final {"type": "final", "state": ...} event with the complete result,
+    used to build the HTTP response and persist to the database.
+    """
+    graph = get_graph()
+    initial_state: AgentState = {"question": question, "chat_history": chat_history or [], "trace": []}
+
+    accumulated_state: AgentState = dict(initial_state)
+    for chunk in graph.stream(initial_state, stream_mode="updates"):
+        node_name, node_update = next(iter(chunk.items()))
+        accumulated_state.update(node_update)
+        trace_list = node_update.get("trace")
+        if trace_list:
+            latest = trace_list[-1]
+            yield {"type": "step", "agent": latest["agent"], "detail": latest["detail"]}
+
+    yield {"type": "final", "state": accumulated_state}

@@ -8,11 +8,10 @@ from app.core.llm import invoke_with_fallback
 GENERATOR_SYSTEM_PROMPT = """You are an enterprise knowledge assistant. Answer
 the user's question using ONLY the provided summary, which was already
 verified against source documents. Write a clear, direct answer in 2-5
-sentences. After each sentence that uses a fact, cite its source in square
-brackets using the ACTUAL filename shown next to that fact in the summary -
-for example: [hr_leave_policy.md]. Never write the literal words
-"source_filename" - always substitute the real filename. Do not add
-information beyond what's in the summary."""
+sentences, in plain prose. Do NOT include bracketed citations, filenames, or
+source references anywhere in your answer text - sources are displayed
+separately in the interface, so mentioning them yourself risks stating them
+incorrectly. Do not add information beyond what's in the summary."""
 
 
 def _unique_sources(docs) -> list[dict]:
