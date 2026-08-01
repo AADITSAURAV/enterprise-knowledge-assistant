@@ -1,0 +1,27 @@
+﻿# LLM orchestration
+langchain
+langgraph
+langchain-community
+langchain-ollama
+langchain-anthropic
+langchain-openai
+
+# Vector store + embeddings
+langchain-chroma
+chromadb
+sentence-transformers
+
+# API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+
+# DB
+sqlalchemy
+
+# Document parsing
+pypdf
+python-docx
+python-dotenv
